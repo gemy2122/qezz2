@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>GEMY Exam</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI,Tahoma;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:#fff
+}
+header{
+    text-align:center;
+    padding:25px;
+    font-size:42px;
+    font-weight:bold;
+    color:#00fff0;
+    text-shadow:0 0 10px #00fff0,0 0 20px #00fff0
+}
+.container{
+    max-width:950px;
+    margin:auto;
+    padding:20px
+}
+.question{
+    background:rgba(255,255,255,.08);
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:12px
+}
+.question h3{
+    font-size:18px
+}
+.options label{
+    display:block;
+    margin-bottom:8px;
+    cursor:pointer
+}
+button{
+    width:100%;
+    padding:15px;
+    font-size:18px;
+    background:#00fff0;
+    border:none;
+    border-radius:10px;
+    cursor:pointer
+}
+button:hover{background:#00c9c0}
+.correct{color:#00ff88;font-weight:bold}
+.wrong{color:#ff4c4c;font-weight:bold}
+.result{
+    font-size:28px;
+    text-align:center;
+    margin:30px 0
+}
+</style>
+</head>
+
+<body>
+
+<header>GEMY</header>
+<div class="container" id="exam"></div>
+<button onclick="submitExam()">إنهاء الامتحان</button>
+<div class="result" id="result"></div>
+
+<script>
+const questions = [
+/* Accounting Principles (1–20) */
+{q:"For accounting purposes company and its owner are considered to be:",o:["one entity","two separate entities","All answers true","All answers false"],a:1},
+{q:"For legal purposes company and its owner are considered to be:",o:["one entity","two separate entities","All answers true","All answers false"],a:0},
+{q:"Company and its owner are one entity for:",o:["Accounting","Legal","All answers true","All answers false"],a:1},
+{q:"Company and its owner are two separate entities for:",o:["Accounting","Legal","All answers true","All answers false"],a:0},
+{q:"The monetary unit principle assumes:",o:["Purchasing power changed","Purchasing power not changed","All answers true","All answers false"],a:1},
+{q:"Because of monetary unit principle accountants:",o:["Ignore inflation","Do not ignore inflation","All answers true","All answers false"],a:0},
+{q:"With inflation purchasing power:",o:["Increased","Decreased","Not changed","All false"],a:1},
+{q:"Time period principle means:",o:["Impossible short reports","Possible short reports","All true","All false"],a:1},
+{q:"Cost refers to:",o:["Market value","Amount paid","Future value","All false"],a:1},
+{q:"Historical cost appears in:",o:["Balance Sheet","Income Statement","Financial statements","All false"],a:2},
+{q:"Assets are not adjusted upward because of:",o:["Entity","Cost","Monetary unit","Time period"],a:1},
+{q:"Matching principle requires:",o:["Match expenses & revenues","Match expenses & profits","All true","All false"],a:0},
+{q:"Expenses are reported when:",o:["Paid","Incurred","Received","All false"],a:1},
+{q:"Revenue recognized when:",o:["Cash received","Sold or performed","All true","All false"],a:1},
+{q:"Conservatism means:",o:["Show gains","Show losses","Show both","All false"],a:1},
+{q:"Potential losses:",o:["Ignored","Reported","Optional","All false"],a:1},
+{q:"Inventory written:",o:["Up","Down","Both","None"],a:1},
+{q:"General rule assets:",o:["Adjusted up","Adjusted down","Not adjusted","All false"],a:2},
+{q:"Financial statements show amounts at:",o:["Market value","Historical cost","Future value","All false"],a:1},
+{q:"Accounting entity concept separates:",o:["Owner","Business","Both","None"],a:2},
+
+/* Balance Sheet (21–40) */
+{q:"Inventory is:",o:["Expense","Revenue","Asset","Liability"],a:2},
+{q:"Loan is:",o:["Expense","Revenue","Asset","Liability"],a:3},
+{q:"Creditor is:",o:["Expense","Revenue","Asset","Liability"],a:3},
+{q:"Debtor is:",o:["Expense","Revenue","Asset","Liability"],a:2},
+{q:"Closing stock is:",o:["Expense","Revenue","Asset","Liability"],a:2},
+{q:"Building is:",o:["Expense","Revenue","Asset","Liability"],a:2},
+{q:"Car is:",o:["Expense","Revenue","Asset","Liability"],a:2},
+{q:"Machinery is:",o:["Expense","Revenue","Asset","Liability"],a:2},
+{q:"Furniture is:",o:["Expense","Revenue","Asset","Liability"],a:2},
+{q:"Cash is:",o:["Expense","Revenue","Asset","Liability"],a:2},
+{q:"Bank is:",o:["Expense","Revenue","Asset","Liability"],a:2},
+{q:"Net profit is:",o:["Fixed asset","Current asset","Liability","Owner equity"],a:3},
+{q:"Capital is:",o:["Fixed asset","Current asset","Liability","Owner equity"],a:3},
+{q:"Assets are:",o:["What business owes","What business owns","Owner","All false"],a:1},
+{q:"Liabilities are:",o:["What business owns","What business owes","Profit","All false"],a:1},
+{q:"Land is:",o:["Fixed asset","Current asset","Liability","False"],a:0},
+{q:"Current assets include:",o:["Cash","Debtors","Inventory","All true"],a:3},
+{q:"Fixed assets are used:",o:["For sale","Short term","Long term","All false"],a:2},
+{q:"Owner equity represents:",o:["Assets","Liabilities","Owner claim","Cash"],a:2},
+{q:"Balance Sheet equation:",o:["A=L","A=L+OE","A=OE","False"],a:1},
+
+/* Break-even & Liquidity (41–60) */
+{q:"Margin per unit = price -:",o:["Fixed cost","Variable cost","Profit","All false"],a:1},
+{q:"Price 16 & variable 11 margin:",o:["5","11","16","27"],a:0},
+{q:"Breakeven units 30000/5:",o:["6000","3000","2000","1800"],a:0},
+{q:"Liquidity means:",o:["Pay short debts","Pay long debts","Both","False"],a:0},
+{q:"Advantage of liquidity:",o:["Pay debts","Enjoy discount","Pay employees","All true"],a:3},
+{q:"Disadvantage of little liquidity:",o:["Pay debts","Enjoy discount","Cannot pay debts","False"],a:2},
+{q:"Too much liquidity leads to:",o:["High revenue","Idle money","Low expenses","False"],a:1},
+{q:"Current ratio 200000/100000 =",o:["2","4","7","False"],a:0},
+{q:"Liquidity = 2 means:",o:["Good","Bad","Both","False"],a:0},
+{q:"Working capital =",o:["CA-CL","CA+CL","CL-CA","False"],a:0},
+{q:"Quick ratio excludes:",o:["Cash","Inventory","Debtors","False"],a:1},
+{q:"Quick liquidity 1.5 means:",o:["Good","Bad","Both","False"],a:0},
+{q:"If liquidity <2:",o:["Good","Not good","Both","False"],a:1},
+{q:"If liquidity >2:",o:["Liquid","Not liquid","Both","False"],a:0},
+{q:"Working capital 50000-10000 =",o:["40000","50000","10000","False"],a:0},
+{q:"Liquidity ratios measure:",o:["Profit","Solvency","Short-term ability","False"],a:2},
+{q:"Break-even point is where:",o:["Loss","Profit","No profit no loss","False"],a:2},
+{q:"Margin per unit helps in:",o:["Pricing","Break-even","Cost","All true"],a:3},
+{q:"Fixed costs are:",o:["Variable","Constant","Mixed","False"],a:1},
+{q:"Variable costs change with:",o:["Time","Sales","Assets","False"],a:1}
+];
+
+const exam=document.getElementById("exam");
+
+questions.forEach((q,i)=>{
+let html=`<div class="question"><h3>${i+1}. ${q.q}</h3><div class="options">`;
+q.o.forEach((op,j)=>{
+html+=`<label><input type="radio" name="q${i}" value="${j}"> ${op}</label>`;
+});
+html+=`</div></div>`;
+exam.innerHTML+=html;
+});
+
+function submitExam(){
+let score=0;
+questions.forEach((q,i)=>{
+const sel=document.querySelector(`input[name="q${i}"]:checked`);
+const box=document.getElementsByClassName("question")[i];
+if(sel){
+if(+sel.value===q.a){score++;box.innerHTML+=`<p class="correct">✔ صحيح</p>`}
+else{box.innerHTML+=`<p class="wrong">❌ خطأ | الصح: ${q.o[q.a]}</p>`}
+}else{
+box.innerHTML+=`<p class="wrong">❌ لم تجب | الصح: ${q.o[q.a]}</p>`;
+}
+});
+document.getElementById("result").innerText=`درجتك: ${score} / 60`;
+}
+</script>
+
+</body>
+</html>
